@@ -8,6 +8,24 @@ VER=$(tr -d ' \n' < $B/version 2>/dev/null); VER=${VER:-v16.1.0}
 ONLY=$(jq -r '.only // ""' /data/options.json 2>/dev/null)
 ST=$B/out/status.txt
 mkdir -p $B/out $B/logs
+# Flash mode: option "flash" = a device name -> write out/<name>.factory.bin to a chip on USB, then stop.
+FLASH=$(jq -r '.flash // ""' /data/options.json 2>/dev/null)
+if [ -n "$FLASH" ]; then
+  PORT=$(jq -r '.flash_port // ""' /data/options.json 2>/dev/null)
+  [ -n "$PORT" ] || PORT=$(ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null | head -1)
+  F=$B/out/$FLASH.factory.bin
+  echo "flash $FLASH on [$PORT] $(date -Is)" > $ST
+  ls -la /dev/ttyUSB* /dev/ttyACM* >> $ST 2>&1
+  if [ -z "$PORT" ] || [ ! -f "$F" ]; then echo "FAIL flash (no port or no $F)" >> $ST; exit 1; fi
+  if python -m esptool --port "$PORT" --baud 460800 erase_flash >> $ST 2>&1 && \
+     python -m esptool --port "$PORT" --baud 460800 write_flash 0x0 "$F" >> $ST 2>&1; then
+    echo "ok flashed $FLASH" >> $ST
+  else
+    echo "FAIL flash (see above; if it can't connect, hold BOOT while plugging in)" >> $ST
+  fi
+  echo "done $(date -Is)" >> $ST
+  exit 0
+fi
 echo "start $(date -Is) $VER only=[$ONLY]" > $ST
 if [ ! -d $B/src/.git ]; then
   git clone --depth 1 --branch "$VER" https://github.com/arendst/Tasmota.git $B/src >> $ST 2>&1 || { echo "FAIL clone" >> $ST; exit 1; }
@@ -30,6 +48,7 @@ for f in $B/devices/*.h; do
       cp build_output/firmware/$env.bin.gz $B/out/$n.bin.gz; out=$n.bin.gz
     else
       cp build_output/firmware/$env.bin $B/out/$n.bin; out=$n.bin
+      [ -f build_output/firmware/$env.factory.bin ] && cp build_output/firmware/$env.factory.bin $B/out/$n.factory.bin
     fi
     echo "ok $n -> $out $(date +%T)" >> $ST
   else

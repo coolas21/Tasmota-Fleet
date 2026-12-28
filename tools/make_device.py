@@ -78,6 +78,11 @@ def main(ip):
     bl.append("SetOption65 0")                # 7 quick power cycles = reset to these built-in defaults (user's choice)
     bl.append("SetOption128 1")               # allow HTTP commands without the web-page referer check
     opt("Sleep", 50); opt("TelePeriod", 300); opt("LedState", 1); opt("PowerRetain", "OFF", lambda v: 1 if v == "ON" else 0)
+    ip1 = cmd(ip, "IPAddress1").get("IPAddress1", "")
+    if not ip1.startswith("0.0.0.0"):             # static IP set on the device: keep it (faster connect)
+        for n in (1, 2, 3, 4):
+            v = cmd(ip, f"IPAddress{n}").get(f"IPAddress{n}", "").split(" ")[0]
+            bl.append(f"IPAddress{n} {v}")
     tz = cmd(ip, "Timezone")["Timezone"]
     bl.append(f"Timezone {tz}")
     if str(tz) == "99":
@@ -91,7 +96,8 @@ def main(ip):
         if v:
             bl.append(f"DevGroupName{n} {v}")
     dgs = cmd(ip, "DevGroupShare").get("DevGroupShare")
-    if isinstance(dgs, dict) and (dgs.get("In"), dgs.get("Out")) != ("FFFFFFFF", "FFFFFFFF"):
+    so85 = cmd(ip, "SetOption85").get("SetOption85") == "ON"     # only matters when device groups are on
+    if so85 and isinstance(dgs, dict) and (dgs.get("In"), dgs.get("Out")) != ("FFFFFFFF", "FFFFFFFF"):
         bl.append(f"DevGroupShare 0x{dgs['In']},0x{dgs['Out']}")
     for n in range(2, 5):
         v = cmd(ip, f"GroupTopic{n}").get(f"GroupTopic{n}", "")

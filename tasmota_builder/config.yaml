@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/apps/configuration
 name: Tasmota Builder
-version: "1.0.0"
+version: "1.1.0"
 slug: tasmota_builder
 description: Build per-device Tasmota firmware with Wi-Fi, MQTT, template, rules and settings built in
 url: "https://github.com/coolas21/Tasmota-Fleet/tree/main/tasmota_builder"
@@ -9,9 +9,14 @@ arch:
 startup: once
 boot: manual
 init: false
+uart: true
 map:
   - share:rw
 options:
   only: ""
+  flash: ""
+  flash_port: ""
 schema:
   only: str?
+  flash: str?
+  flash_port: str?

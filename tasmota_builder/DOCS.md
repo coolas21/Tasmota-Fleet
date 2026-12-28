@@ -34,6 +34,25 @@ on a 4-core x86 machine.
 |---|---|
 | `only` | Comma-separated device names to build. Empty = all |
 
+## Flashing a new chip over USB (v1.1.0)
+
+Plug a USB-serial flasher (CH340/CP210x) into the Home Assistant machine, set the
+**flash** option to a device name (`out/<name>.factory.bin` must exist; the build makes it
+for ESP32 targets) and **flash_port** (e.g. `/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0`),
+then start the app. It erases the chip and writes the full image. Clear `flash` afterwards to
+go back to building.
+
+Tips from real use:
+
+- **No power on a USB-C port?** Many cheap USB-C flasher boards lack the 5.1 kΩ CC resistors,
+  so USB-C hosts never switch power on. Use a hub or a USB-A to USB-C cable.
+- **ESP32-C3 modules:** hold the flasher's **IO0/BOOT** button while flashing starts. The C3
+  enters download mode through GPIO9, which the auto-reset circuit doesn't drive.
+- A new chip has a new MAC: in Home Assistant, remove the old device, clear its retained
+  discovery (`tasmota/discovery/<OLDMAC>/config` and `/sensors`, empty + retained) or HA
+  reports two devices sharing a topic and won't add the new relay, then rename the new
+  entities to the old names.
+
 ## Notes
 
 - Only `amd64` is listed because that's what it's been tested on. PlatformIO also runs on `aarch64`.

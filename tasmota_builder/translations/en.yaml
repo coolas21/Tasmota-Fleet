@@ -4,3 +4,11 @@ configuration:
     description: >-
       Comma-separated device names (the file names in /share/tasmota_build/devices,
       without .h) to build. Leave empty to build every device.
+  flash:
+    name: Flash this device over USB
+    description: >-
+      A device name with a built out/<name>.factory.bin. When set, the app flashes it to the
+      chip on USB instead of building. Clear it afterwards.
+  flash_port:
+    name: USB serial port
+    description: e.g. /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0 (empty = first ttyUSB/ttyACM)
