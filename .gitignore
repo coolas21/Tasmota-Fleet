@@ -1,4 +1,5 @@
-devices/
+# private: device settings files and builds contain Wi-Fi/MQTT passwords
+*.h
 out/
 backups/
 *.dmp

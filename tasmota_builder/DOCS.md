@@ -3,7 +3,7 @@
 ## How it works
 
 1. You make one settings file per device in `/share/tasmota_build/devices/<topic>.h`
-   with [`tools/make_device.py`](https://github.com/coolas21/Tasmota-Fleet/blob/main/tools/make_device.py).
+   with [`toolbox/make_device.py`](https://github.com/coolas21/Tasmota-Fleet/blob/main/toolbox/make_device.py).
    It reads the live device and writes a Tasmota `user_config_override.h`.
    The first line, `// ENV: tasmota | tasmota32 | tasmota32c3`, picks the build.
 2. **Start** this app. It downloads the Tasmota source tag in
@@ -11,7 +11,7 @@
    device file (or only those listed in the **Only these devices** option).
 3. Results go to `/share/tasmota_build/out/<topic>.bin.gz` (ESP8266) or `.bin` (ESP32),
    with `status.txt` and per-device logs in `/share/tasmota_build/logs/`.
-4. Install them with `tools/deploy.py` / `tools/rollout.sh`.
+4. Install them with `toolbox/deploy.py` / `toolbox/rollout.sh`.
 
 The first run downloads PlatformIO toolchains (~10 minutes, cached in
 `/share/tasmota_build/pio`). After that a device takes ~2 min (ESP8266) to ~3 min (ESP32)

@@ -18,13 +18,28 @@ A Tasmota device that gets reset (a long button press, a power flicker, a mistak
 | Area | What you get |
 |---|---|
 | **Per-device base firmware** | One build per device with `STA_SSID`, `MQTT_*`, `MQTT_TOPIC`, names, `USER_TEMPLATE`, `USER_RULE1-3` and `USER_BACKLOG` (GPIOs, PulseTime, SwitchMode, SetOptions, timezone/DST, latitude/longitude, timers, TuyaMCU, DimmerRange, device groups) compiled in |
-| **Made from your live devices** | `tools/make_device.py <ip>` reads a working device and writes its settings file. Passwords are decoded locally from the device's own config backup and never printed |
+| **Made from your live devices** | `toolbox/make_device.py <ip>` reads a working device and writes its settings file. Passwords are decoded locally from the device's own config backup and never printed |
 | **Local build** | A Home Assistant **app** with PlatformIO, the same toolchain TasmoCompiler uses. It downloads only the public Tasmota source |
-| **Over-the-air install** | `tools/deploy.py`: ESP8266 goes through `tasmota-minimal` automatically, ESP32 goes through safeboot. The firmware file is served from HA only for the download and then deleted |
-| **Fleet rollout** | `tools/rollout.sh` installs in batches, checks each device comes back, then the next batch starts |
+| **Over-the-air install** | `toolbox/deploy.py`: ESP8266 goes through `tasmota-minimal` automatically, ESP32 goes through safeboot. The firmware file is served from HA only for the download and then deleted |
+| **Fleet rollout** | `toolbox/rollout.sh` installs in batches, checks each device comes back, then the next batch starts |
 | **Reset that heals** | `SetOption65 0`: **7 quick power cycles = back to this device's base firmware**. Or keep it disabled, your choice |
 | **Upgrades** | New Tasmota version: change one line, rebuild every device, roll out |
 | **Example fleet document** | [docs/fleet-example.html](docs/fleet-example.html): a real 30-device home fleet (switches, Tuya dimmers, garage doors, a coop door) with every rule and note, personal details removed |
+
+<hr></hr>
+
+## What's in here
+
+| | |
+|---|---|
+| 📚 **[Device library](devices/)** | Build **one** device: parts, wiring, template, rules, settings and Home Assistant config for each |
+| &nbsp;&nbsp;↳ [Garage door opener](devices/garage-door-opener/) | Open / close / stop with real Opening, Closing and **Stopped** states, power-flicker safe, optional **cat door** |
+| &nbsp;&nbsp;↳ [Light switch](devices/light-switch/) | Treatlife SS01S: double-press controls another light, self-restart, ESP32-C3 chip swap + capacitor fix |
+| &nbsp;&nbsp;↳ [WLED dimmer remote](devices/wled-dimmer-remote/) | A Tuya wall dimmer that runs **WLED under-cabinet lights** by slider position |
+| &nbsp;&nbsp;↳ [BLE scene remote](devices/ble-scene-remote/) | eWeLink **Bluetooth remotes** trigger room scenes, no hub, with a "deaf Bluetooth" watchdog |
+| 🧰 **[Toolbox](toolbox/)** | Run a whole fleet: make each device's settings file, back up, install over Wi-Fi, roll out in batches |
+| 🏗️ **[Tasmota Builder](tasmota_builder/)** | The Home Assistant app that compiles each device's **base firmware**, and flashes new chips over USB |
+| 📄 **[Example fleet](docs/fleet-example.html)** | A real 30-device home fleet document with every rule and note |
 
 <hr></hr>
 
@@ -44,25 +59,25 @@ Most of these devices sit on mains electricity (AC power). Opening, rewiring or 
 
 The firmware files and device settings files this produces contain your **Wi-Fi and MQTT passwords**. Keep `/share/tasmota_build/devices` and `/share/tasmota_build/out` private and **never commit them**.
 
-No responsibility or liability is taken for using this software. Always keep a backup (`tools/backup.sh`) and test on one device first.
+No responsibility or liability is taken for using this software. Always keep a backup (`toolbox/backup.sh`) and test on one device first.
 
 ## Quick start
 
 ```bash
 # 1. back up the devices you'll touch
-bash tools/backup.sh 192.168.1.25 192.168.1.26
+bash toolbox/backup.sh 192.168.1.25 192.168.1.26
 
 # 2. one settings file per device, made from the live device
-python3 -I tools/make_device.py 192.168.1.25 192.168.1.26
+python3 -I toolbox/make_device.py 192.168.1.25 192.168.1.26
 
 # 3. build (from Home Assistant, or the app's Start button)
 ha apps start local_tasmota_builder          # or <repo-id>_tasmota_builder when added as a repository
 
 # 4. test one device: install, then factory-reset it and watch it come back
-python3 -I tools/deploy.py 192.168.1.25 frontdoor
+python3 -I toolbox/deploy.py 192.168.1.25 frontdoor
 
 # 5. roll out in batches
-bash tools/rollout.sh "192.168.1.26:kitchen 192.168.1.27:kitchenacc" "192.168.1.28:diningroom"
+bash toolbox/rollout.sh "192.168.1.26:kitchen 192.168.1.27:kitchenacc" "192.168.1.28:diningroom"
 ```
 
 ## Lessons learned from a 30-device fleet

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Roll custom builds out in batches. Each argument is one batch of "ip:name" pairs;
 # devices inside a batch are installed in parallel, batches run one after another.
-#   bash tools/rollout.sh "192.168.1.25:frontdoor 192.168.1.24:driveway" "192.168.1.26:kitchen"
+#   bash toolbox/rollout.sh "192.168.1.25:frontdoor 192.168.1.24:driveway" "192.168.1.26:kitchen"
 # After each device: SetOption65 0 (7 quick power cycles = reset to the built-in
 # defaults; set POWER_CYCLE_RESET=0 to keep it disabled) and SetOption128 1.
 T=$(cd "$(dirname "$0")" && pwd)
