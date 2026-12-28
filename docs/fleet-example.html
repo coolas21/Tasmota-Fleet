@@ -1,0 +1,960 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tasmota Fleet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #f0f3f5; --surface: #ffffff; --surface-2: #e7ecef;
+    --ink: #1a232b; --ink-soft: #55636e; --ink-faint: #8b98a3; --border: #d6dee3;
+    --accent: #1f6f83; --accent-ink: #ffffff; --accent-soft: #dcedf1;
+    --good: #2f8f5b; --good-soft: #dcf1e4; --warn: #b8791f; --warn-soft: #f5e6cf;
+    --bad: #c1443c; --bad-soft: #f7dedb;
+    --code-bg: #131a20; --code-ink: #d8e0e6;
+    --shadow: 0 1px 2px rgba(20,26,33,.05), 0 6px 20px rgba(20,26,33,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151a; --surface: #171f26; --surface-2: #1e2830;
+      --ink: #eaf0f4; --ink-soft: #9dabb6; --ink-faint: #6d7c87; --border: #2b3640;
+      --accent: #5bb6cc; --accent-ink: #0d181c; --accent-soft: #1c3339;
+      --good: #57c98a; --good-soft: #163023; --warn: #e0a94f; --warn-soft: #3a2c14;
+      --bad: #e2716a; --bad-soft: #3a1e1c; --code-bg: #0b1014; --code-ink: #d3dbe1;
+      --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151a; --surface: #171f26; --surface-2: #1e2830;
+    --ink: #eaf0f4; --ink-soft: #9dabb6; --ink-faint: #6d7c87; --border: #2b3640;
+    --accent: #5bb6cc; --accent-ink: #0d181c; --accent-soft: #1c3339;
+    --good: #57c98a; --good-soft: #163023; --warn: #e0a94f; --warn-soft: #3a2c14;
+    --bad: #e2716a; --bad-soft: #3a1e1c; --code-bg: #0b1014; --code-ink: #d3dbe1;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family:'Public Sans',system-ui,sans-serif; line-height:1.5; }
+  .wrap { max-width:920px; margin:0 auto; padding:40px 20px 100px; }
+  header { display:flex; flex-direction:column; gap:8px; margin-bottom:28px; }
+  .eyebrow { font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  h1 { font-size:clamp(26px,4vw,34px); font-weight:700; margin:0; text-wrap:balance; }
+  .subtitle { color:var(--ink-soft); font-size:14.5px; max-width:64ch; }
+  .subtitle b { color:var(--ink); font-weight:600; }
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:22px 0 14px; }
+  input[type="search"] { flex:1 1 200px; min-width:160px; background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:9px 12px; font-size:14px; color:var(--ink); font-family:'Public Sans',sans-serif; }
+  input[type="search"]:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tab { font-family:'IBM Plex Mono',monospace; font-size:11.5px; font-weight:600; letter-spacing:.02em; padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); cursor:pointer; }
+  .tab.active { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .tab:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .table { display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+  .row { display:grid; grid-template-columns:1.6fr 1.1fr .9fr .9fr auto; gap:10px; align-items:center; background:var(--surface); padding:11px 14px; }
+  .row.head { background:var(--surface-2); font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }
+  .row[hidden] { display:none; }
+  .rname { font-weight:600; font-size:14px; }
+  .rcat { font-size:11.5px; color:var(--ink-faint); }
+  .rip a { font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent); text-decoration:none; }
+  .rip a:hover { text-decoration:underline; }
+  .rver { font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); }
+  .sig { display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:12px; }
+  .dot { width:8px; height:8px; border-radius:50%; flex:none; }
+  .dot.good { background:var(--good); } .dot.warn { background:var(--warn); } .dot.bad { background:var(--bad); }
+  .rdetails a { font-family:'IBM Plex Mono',monospace; font-size:11.5px; font-weight:600; color:var(--ink-soft); text-decoration:none; padding:5px 10px; border:1px solid var(--border); border-radius:7px; white-space:nowrap; }
+  .rdetails a:hover { color:var(--accent); border-color:var(--accent); }
+  @media (max-width:680px) {
+    .row.head { display:none; }
+    .row { grid-template-columns:1fr; gap:6px; }
+    .rcat { order:-1; }
+    .rdetails { justify-self:start; margin-top:4px; }
+  }
+  section.group { margin-top:40px; }
+  .group-title { font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); padding:18px 20px; margin-bottom:14px; scroll-margin-top:16px; }
+  .card-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px; margin-bottom:10px; }
+  .card-head h3 { font-size:16.5px; margin:0; font-weight:700; }
+  .card-head .ip a { font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent); text-decoration:none; }
+  .card-head .ip a:hover { text-decoration:underline; }
+  .badge { font-family:'IBM Plex Mono',monospace; font-size:11px; padding:3px 8px; border-radius:6px; font-weight:600; }
+  .badge.good { background:var(--good-soft); color:var(--good); }
+  .badge.warn { background:var(--warn-soft); color:var(--warn); }
+  .badge.bad { background:var(--bad-soft); color:var(--bad); }
+  .meta { display:flex; flex-wrap:wrap; gap:4px 16px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-faint); margin-bottom:12px; }
+  .meta span b { color:var(--ink-soft); font-weight:600; }
+  .notes { margin:0 0 10px; padding-left:18px; font-size:13.5px; color:var(--ink-soft); }
+  .notes li { margin-bottom:4px; }
+  .notes li b { color:var(--ink); }
+  details.code-block { border:1px solid var(--border); border-radius:8px; margin-top:8px; overflow:hidden; }
+  details.code-block summary { cursor:pointer; padding:8px 12px; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; color:var(--ink-soft); background:var(--surface-2); list-style:none; display:flex; align-items:center; gap:6px; }
+  details.code-block summary::-webkit-details-marker { display:none; }
+  details.code-block summary::before { content:"▸"; color:var(--accent); transition:transform .12s ease; }
+  details.code-block[open] summary::before { transform:rotate(90deg); }
+  details.code-block pre { margin:0; padding:14px; background:var(--code-bg); color:var(--code-ink); font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1.6; overflow-x:auto; white-space:pre; }
+  .backtop { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-faint); text-decoration:none; }
+  .backtop:hover { color:var(--accent); }
+  .sysgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-bottom:14px; }
+  .syscard { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; box-shadow:var(--shadow); }
+  .syscard h4 { margin:0 0 8px; font-size:13.5px; font-weight:700; }
+  .syscard p, .syscard div.kv { font-size:13px; color:var(--ink-soft); margin:0 0 4px; }
+  .kv b { color:var(--ink); font-family:'IBM Plex Mono',monospace; font-weight:600; }
+  footer { margin-top:50px; padding-top:20px; border-top:1px solid var(--border); font-size:12.5px; color:var(--ink-faint); }
+  noscript p { background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn); border-radius:8px; padding:10px 14px; font-size:13px; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Example &middot; a real home Tasmota fleet, personal details removed</span>
+    <h1>Tasmota Fleet</h1>
+    <p class="subtitle">Every Tasmota / WLED device on <b>192.168.1.0/24</b>, consolidated from your notes plus a live scan taken <b>September 10, 2026 11:44 PM</b>. Garage Doors 1&ndash;3 updated <b>October 10, 2026</b> after the hurricane rewiring. <b>Router replaced October 30, 2026</b>: ASUS RT-BE88U (stock firmware) at 192.168.1.254, AX58U nodes on stock firmware, IoT-2G = BE88U IoT network on 2.4 GHz channel 11 @ 20 MHz, WPA2; 40 DHCP reservations restored; bedroom devices bound to the bedroom node. Signal, firmware and uptime refreshed the same day. <b>November 9, 2026:</b> Chicken Coop (.42) cleaned down to its temp/humidity sensor + heat lamp; Pool (.45) back online on a new ESP32 board (Tasmota 16.0.0). Rules refreshed from the live devices <b>October 14, 2026</b>: every active rule that used <code>WebSend</code> now sends through MQTT (<code>publish cmnd/&lt;topic&gt;/&hellip;</code>), which avoids slow first connections to sleeping devices. <b>December 26, 2026:</b> 24 devices upgraded to <b>Tasmota 16.1.0</b> (rules checked identical before/after; config + rules backups in <code>/config/tasmota_backups/2026-12-26/</code>). Not upgraded on purpose: Kitchen Dimmer (.33, hands-off), Bed LED (.54, Bluetooth build) and Pool (offline). Garage Door 3 now presses the opener's <b>OSC</b> button instead of the wall-button input (see its card). SW Kitchen (.26) added. <b>December 27:</b> Bed Fan (.44) and Livingroom Dimmer (.52) moved from the custom TasmoCompiler 14.4.1 build to standard 16.1.0 (same fix as the crashing .53/.55 dimmers); .52's boot rule changed from <code>SerialSend5 55AA00060005040400010114</code> to <code>delay 50; TuyaSend4 4,1</code>, because the new Tuya driver owns the serial port. <b>Custom &quot;base firmware&quot; (December 27, evening):</b> 26 devices now run their own Tasmota 16.1.0 build, compiled on Home Assistant by the local <b>Tasmota Builder</b> app with each device's Wi-Fi, MQTT, topic, name, template, GPIOs, rules, timers and key settings built in - after any factory reset (or <b>7 quick power cycles</b>, SetOption65 off by choice) a device comes back working on its own. Tested on Front Door with a full reset. Rebuild/deploy: <code>/share/tasmota_build/</code> (tools/make_device.py, the app, tools/deploy.py, tools/rollout.sh). Not included: Kitchen Dimmer (hands-off), Bed LED (BLE build), Pool (offline), Back Yard (getting a new ESP32-C3 + capacitor first). Outside lights: device group &quot;drive&quot; replaced by an HA sync automation (shop node multicast was dropping). Later the same day Garage Door 1 (.34), Chicken (.42) and Chicken Door (.46) also moved from their TasmoCompiler builds to standard 16.1.0 - the standard ESP8266 build <b>now supports IF/ELSE in rules</b> (tested), which was the reason for the custom builds. Rules, timers, pulse times, the DHT11 and the door sensors all checked unchanged; backups in <code>/config/tasmota_backups/2026-12-27/</code>, and the original TasmoCompiler files are kept by the owner for a rollback. Tap an IP to open the device's own web UI; tap Details to jump to its rules. Search and the tabs need JavaScript - everything below still works without it.</p>
+  </header>
+
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search name, IP, or topic&hellip;" autocomplete="off">
+    <div class="tabs" id="tabs"><button class="tab active" data-cat="All">All</button><button class="tab" data-cat="Doors &amp; Covers">Doors &amp; Covers</button><button class="tab" data-cat="Lighting">Lighting</button><button class="tab" data-cat="Sensors &amp; Switches">Sensors &amp; Switches</button></div>
+  </div>
+
+  <div class="table" id="table">
+    <div class="row head"><div>Device</div><div>IP</div><div>Version</div><div>Signal</div><div></div></div>
+    
+      <div class="row" data-cat="Doors &amp; Covers" data-search="garage door 1 192.168.1.34 garagedoor1">
+        <div><div class="rname">Garage Door 1</div><div class="rcat">Doors &amp; Covers</div></div>
+        <div class="rip"><a href="http://192.168.1.34" target="_blank" rel="noopener">192.168.1.34</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#garage-doors-1-2">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Doors &amp; Covers" data-search="garage door 2 192.168.1.36 garagedoor2">
+        <div><div class="rname">Garage Door 2</div><div class="rcat">Doors &amp; Covers</div></div>
+        <div class="rip"><a href="http://192.168.1.36" target="_blank" rel="noopener">192.168.1.36</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d36">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Doors &amp; Covers" data-search="shopos 192.168.1.39 shopos">
+        <div><div class="rname">ShopOS</div><div class="rcat">Doors &amp; Covers</div></div>
+        <div class="rip"><a href="http://192.168.1.39" target="_blank" rel="noopener">192.168.1.39</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d39">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Doors &amp; Covers" data-search="garage door 3 192.168.1.40 garagedoor3">
+        <div><div class="rname">Garage Door 3</div><div class="rcat">Doors &amp; Covers</div></div>
+        <div class="rip"><a href="http://192.168.1.40" target="_blank" rel="noopener">192.168.1.40</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d40">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Doors &amp; Covers" data-search="chicken door 192.168.1.46 chickendoor">
+        <div><div class="rname">Chicken Door</div><div class="rcat">Doors &amp; Covers</div></div>
+        <div class="rip"><a href="http://192.168.1.46" target="_blank" rel="noopener">192.168.1.46</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>80%</div>
+        <div class="rdetails"><a href="#d46">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="kitchen led (wled) 192.168.1.21 ">
+        <div><div class="rname">Kitchen LED (WLED)</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.21" target="_blank" rel="noopener">192.168.1.21</a></div>
+        <div class="rver">WLED 16.0.1</div>
+        <div class="sig"><span class="dot good"></span>72%</div>
+        <div class="rdetails"><a href="#d21">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="left&#x27;s lamp 192.168.1.22 lampleft">
+        <div><div class="rname">Left Lamp</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.22" target="_blank" rel="noopener">192.168.1.22</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d22">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="right lamp 192.168.1.23 lampright">
+        <div><div class="rname">Right Lamp</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.23" target="_blank" rel="noopener">192.168.1.23</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d23">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="sw kitchen 192.168.1.26 kitchen">
+        <div><div class="rname">SW Kitchen</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.26" target="_blank" rel="noopener">192.168.1.26</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>-</div>
+        <div class="rdetails"><a href="#d26">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="kitchen acc 192.168.1.27 kitchenacc">
+        <div><div class="rname">Kitchen Acc</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.27" target="_blank" rel="noopener">192.168.1.27</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>76%</div>
+        <div class="rdetails"><a href="#d27">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="dining room sw 192.168.1.28 diningroom">
+        <div><div class="rname">Dining Room SW</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.28" target="_blank" rel="noopener">192.168.1.28</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>76%</div>
+        <div class="rdetails"><a href="#d28">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="dining room acc 192.168.1.29 diningacc">
+        <div><div class="rname">Dining Room Acc</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.29" target="_blank" rel="noopener">192.168.1.29</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>80%</div>
+        <div class="rdetails"><a href="#d29">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="back porch 192.168.1.30 backporch">
+        <div><div class="rname">Back Porch</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.30" target="_blank" rel="noopener">192.168.1.30</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>86%</div>
+        <div class="rdetails"><a href="#d30">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="back yard sw 192.168.1.31 backyard">
+        <div><div class="rname">Back Yard SW</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.31" target="_blank" rel="noopener">192.168.1.31</a></div>
+        <div class="rver">16.1.0(release-tasmota)</div>
+        <div class="sig"><span class="dot good"></span>76%</div>
+        <div class="rdetails"><a href="#d31">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="foyer chandelier 192.168.1.32 fwyrchd">
+        <div><div class="rname">Foyer Chandelier</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.32" target="_blank" rel="noopener">192.168.1.32</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>86%</div>
+        <div class="rdetails"><a href="#d32">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="kitchen dimmer 192.168.1.33 kitchendimmer">
+        <div><div class="rname">Kitchen Dimmer</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.33" target="_blank" rel="noopener">192.168.1.33</a></div>
+        <div class="rver">11.0.0(tasmota)</div>
+        <div class="sig"><span class="dot good"></span>84%</div>
+        <div class="rdetails"><a href="#d33">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="garage inside 192.168.1.35 garageinside">
+        <div><div class="rname">Garage Inside</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.35" target="_blank" rel="noopener">192.168.1.35</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>80%</div>
+        <div class="rdetails"><a href="#d35">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="shop lights ext 192.168.1.37 shoplightsext">
+        <div><div class="rname">Shop Lights EXT</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.37" target="_blank" rel="noopener">192.168.1.37</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d37">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="shop lights int 192.168.1.38 shoplightsint">
+        <div><div class="rname">Shop Lights INT</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.38" target="_blank" rel="noopener">192.168.1.38</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d38">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="bedroom light 192.168.1.43 bedroom_light">
+        <div><div class="rname">Bedroom Light</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.43" target="_blank" rel="noopener">192.168.1.43</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d43">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="bathroom led 192.168.1.51 bathroom">
+        <div><div class="rname">Bathroom LED</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.51" target="_blank" rel="noopener">192.168.1.51</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>94%</div>
+        <div class="rdetails"><a href="#d51">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="livingroom dimmer 192.168.1.52 livdim">
+        <div><div class="rname">Livingroom Dimmer</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.52" target="_blank" rel="noopener">192.168.1.52</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d52">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="livingroom dimmer 2 192.168.1.53 livdim2">
+        <div><div class="rname">Livingroom Dimmer 2</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.53" target="_blank" rel="noopener">192.168.1.53</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d53">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="bed led 192.168.1.54 bedled">
+        <div><div class="rname">Bed LED</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.54" target="_blank" rel="noopener">192.168.1.54</a></div>
+        <div class="rver">15.0.1.4(40bf796-bluetooth)</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d54">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="bath dimmer 192.168.1.55 bathdimmer">
+        <div><div class="rname">Bath Dimmer</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.55" target="_blank" rel="noopener">192.168.1.55</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d55">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Lighting" data-search="bath switch 192.168.1.56 bathswitch">
+        <div><div class="rname">Bath Switch</div><div class="rcat">Lighting</div></div>
+        <div class="rip"><a href="http://192.168.1.56" target="_blank" rel="noopener">192.168.1.56</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>94%</div>
+        <div class="rdetails"><a href="#d56">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Sensors &amp; Switches" data-search="driveway sw 192.168.1.24 driveway">
+        <div><div class="rname">Driveway SW</div><div class="rcat">Sensors &amp; Switches</div></div>
+        <div class="rip"><a href="http://192.168.1.24" target="_blank" rel="noopener">192.168.1.24</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>64%</div>
+        <div class="rdetails"><a href="#d24">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Sensors &amp; Switches" data-search="front door sw 192.168.1.25 frontdoor">
+        <div><div class="rname">Front Door SW</div><div class="rcat">Sensors &amp; Switches</div></div>
+        <div class="rip"><a href="http://192.168.1.25" target="_blank" rel="noopener">192.168.1.25</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>68%</div>
+        <div class="rdetails"><a href="#d25">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Sensors &amp; Switches" data-search="chicken coop 192.168.1.42 chicken">
+        <div><div class="rname">Chicken Coop</div><div class="rcat">Sensors &amp; Switches</div></div>
+        <div class="rip"><a href="http://192.168.1.42" target="_blank" rel="noopener">192.168.1.42</a></div>
+        <div class="rver">16.1.0(tasmota) custom</div>
+        <div class="sig"><span class="dot good"></span>68%</div>
+        <div class="rdetails"><a href="#d42">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Sensors &amp; Switches" data-search="bed fan 192.168.1.44 bedfan">
+        <div><div class="rname">Bed Fan</div><div class="rcat">Sensors &amp; Switches</div></div>
+        <div class="rip"><a href="http://192.168.1.44" target="_blank" rel="noopener">192.168.1.44</a></div>
+        <div class="rver">16.1.0(tasmota32) custom</div>
+        <div class="sig"><span class="dot good"></span>100%</div>
+        <div class="rdetails"><a href="#d44">Details &rsaquo;</a></div>
+      </div>
+      <div class="row" data-cat="Sensors &amp; Switches" data-search="pool 192.168.1.45 pool">
+        <div><div class="rname">Pool</div><div class="rcat">Sensors &amp; Switches</div></div>
+        <div class="rip"><a href="http://192.168.1.45" target="_blank" rel="noopener">192.168.1.45</a></div>
+        <div class="rver">16.0.0(release-tasmota32)</div>
+        <div class="sig"><span class="dot good"></span>94%</div>
+        <div class="rdetails"><a href="#d45">Details &rsaquo;</a></div>
+      </div>
+  </div>
+
+  
+    <section class="group">
+      <h2 class="group-title">Doors &amp; Covers</h2>
+      
+      <div class="card" id="garage-doors-1-2">
+        <div class="card-head">
+          <h3>Garage Door 1</h3>
+          <span class="ip"><a href="http://192.168.1.34" target="_blank" rel="noopener">192.168.1.34</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> GarageDoor1</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:21</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -50 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li><b>2026-10-14:</b> Door 1 has no motion sensor and does not control the Garage Inside light (only Door 2 does); the leftover trigger was removed.</li><li>Topic: GarageDoor1. ESP8266 board. Same Rule1 as Garage Door 2 (192.168.1.36); Door 2 dropped the lock relay and counter on 2026-10-10, see its card.</li><li>Door relay is on GPIO5, which stays quiet at boot on the ESP8266, so this door has never opened on a power flicker. A 10k&ndash;22k pull-down from the relay pin to GND is optional cheap insurance.</li><li>Cat Door event: opens the door, then 8s later pulses relay 1 again mid-travel to physically stop it partway - this is what leaves the gap for the cats.</li><li>15s ruletimer1 after an Opening/Closing event is what marks the door "Stopped" if it never reaches a limit switch - this is the exact signal the garage_door_stopped HA integration listens for.</li><li>In HA, these two doors use the custom garage_door_stopped platform (not the built-in MQTT cover) so HomeKit can show a real Stopped state - see packages/garage_doors.yaml.</li></ul>
+        <details class="code-block"><summary>Notes</summary><pre>Lock 22uf, light 1uf (capacitor values for the relay board)</pre></details><details class="code-block"><summary>GPIO template</summary><pre>{&quot;NAME&quot;:&quot;GarageDoor&quot;,&quot;GPIO&quot;:[0,0,225,0,0,160,0,0,0,256,161,0,224,0],&quot;FLAG&quot;:0,&quot;BASE&quot;:18}</pre></details><details class="code-block"><summary>Setup</summary><pre>PulseTime 4; SwitchMode1 1; SwitchMode2 1; SwitchMode3 1; SetOption0 0; PowerOnState 0; Rule1 0; Rule1 4; Rule2 0; Rule2 4; Rule3 0; Rule3 4; rule3 5; Countertype 1
+(Garage Door 2: SwitchMode1 2; SwitchMode2 2)</pre></details><details class="code-block"><summary>Rule1 - boot state + open/close/stop commands</summary><pre>ON Switch1#Boot DO var1=%value% ENDON
+ON Switch2#Boot DO var2=%value% ENDON
+ON Mqtt#connected DO IF (var1==1) publish stat/%topic%/T open; DELAY 30; event Opened ENDIF ENDON
+ON Mqtt#connected DO IF (var2==1) publish stat/%topic%/T close; DELAY 30; event Closed ENDIF ENDON
+ON Mqtt#connected DO IF ((var1==0) and (var2==0)) delay 30; event Opening ENDIF ENDON
+ON EVENT#OPEN do power1 %var2% ENDON
+ON EVENT#CLOSE do power1 %var1% ENDON
+ON EVENT#STOP do backlog delay 8; power1 1 ENDON</pre></details><details class="code-block"><summary>Rule2 - state publishing + Cat Door event</summary><pre>ON event#Opened do backlog var1 1; var2 0; ruletimer1 0; publish2 stat/%topic%/S Open ENDON
+ON event#Closed do backlog var1 0; var2 1; ruletimer1 0; publish2 stat/%topic%/S Closed ENDON
+ON event#Opening do backlog publish stat/%topic%/T open; var1 0; var2 0; ruletimer1 15; publish2 stat/%topic%/S Opening ENDON
+ON event#Closing do backlog publish stat/%topic%/T close; var1 0; var2 0; ruletimer1 15; publish2 stat/%topic%/S Closing ENDON
+ON event#Stopped do backlog var1 1; var2 0; ruletimer1 0; publish2 stat/%topic%/S Stopped ENDON
+ON EVENT#CAT DO IF (var2==1) event open; power1 0; event stop ENDIF ENDON
+ON EVENT#OFF DO POWER3 1 ENDON
+ON EVENT#ON DO POWER3 1 ENDON</pre></details><details class="code-block"><summary>Rule3 - limit switches + stop timer</summary><pre>ON Switch1#State=1 do event Opened ENDON
+ON Switch2#State=1 do event Closed ENDON
+ON Switch1#State=0 do event Closing ENDON
+ON Switch2#State=0 do event Opening ENDON
+ON rules#timer=1 DO event Stopped ENDON</pre></details>
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d36">
+        <div class="card-head">
+          <h3>Garage Door 2</h3>
+          <span class="ip"><a href="http://192.168.1.36" target="_blank" rel="noopener">192.168.1.36</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> GarageDoor2</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>chip</b> ESP32-D0WD-V3</span><span><b>core</b> 3.3.4</span><span><b>signal</b> -43 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li><b>Rewired 2026-10-10.</b> Failed to boot after the hurricane power flickers: the lock-detect counter sat on GPIO12, an ESP32 startup pin, and its 22&micro;F cap held it HIGH through short dips. The board stayed stuck with the relay pin floating, and the door opened.</li><li>Lock relay, lock-detect counter, the 22&micro;F cap and Relays 2&ndash;5 removed. Only four pins are in use now (below). The GD2 Lock entity was removed from HA.</li><li><b>Verified 2026-10-10:</b> power-flicker test passed (door stayed put, board came back every time); open and close from HA work, and both reed sensors report correctly.</li><li><b>10k&Omega; pull-down</b> from GPIO19 to GND holds the relay off whenever the ESP32 isn't driving the pin (resets, boot failures).</li><li>SwitchMode1/2 are 1 (Follow), same as Door 1. Rules decide what the switches do; the switches don't drive the relay directly.</li><li>Cat Door event: opens the door, then 8s later pulses relay 1 again to stop it partway.</li><li><b>"Neither open nor closed" in HA is normal after the Cat Door</b>: the door sits a few inches up, between the two reed sensors, so it shows Stopped.</li></ul>
+        <details class="code-block"><summary>Pins in use</summary><pre>GPIO4   Switch1  open reed sensor
+GPIO13  Switch2  closed reed sensor
+GPIO18  Switch5  garage-inside light trigger (1uF cap stays)
+GPIO19  Relay1   door button   + 10k pull-down GPIO19 -&gt; GND
+everything else  None</pre></details><details class="code-block"><summary>GPIO template (ESP32)</summary><pre>{&quot;NAME&quot;:&quot;GarageDoor2&quot;,&quot;GPIO&quot;:[1,1,1,1,160,1,1,1,1,161,1,1,1,1,164,224,1,1,1,1,0,0,1,1,0,0,0,0,1,1,1,1,1,0,0,1],&quot;FLAG&quot;:0,&quot;BASE&quot;:1}</pre></details><details class="code-block"><summary>Setup</summary><pre>PulseTime1 4; SwitchMode1 1; SwitchMode2 1; SwitchMode5 1; SetOption0 0; PowerOnState 0; SetOption151 0</pre></details><details class="code-block"><summary>Rule1 - boot state + open/close/stop commands</summary><pre>ON Switch1#Boot DO var1=%value% ENDON
+ON Switch2#Boot DO var2=%value% ENDON
+ON Mqtt#connected DO IF ((var1==1) and (var2==0)) publish stat/%topic%/T open; DELAY 30; event Opened ENDIF ENDON
+ON Mqtt#connected DO IF (var2==1) publish stat/%topic%/T close; DELAY 30; event Closed ENDIF ENDON
+ON Mqtt#connected DO IF ((var1==0) and (var2==0)) delay 30; event Opening ENDIF ENDON
+ON EVENT#OPEN do power1 %var2% ENDON
+ON EVENT#CLOSE do power1 %var1% ENDON
+ON EVENT#STOP do backlog delay 8; power1 1 ENDON</pre></details><details class="code-block"><summary>Rule2 - state publishing + Cat Door event</summary><pre>ON event#Opened do backlog var1 1; var2 0; ruletimer1 0; publish2 stat/%topic%/S Open ENDON
+ON event#Closed do backlog var1 0; var2 1; ruletimer1 0; publish2 stat/%topic%/S Closed ENDON
+ON event#Opening do backlog publish stat/%topic%/T open; var1 0; var2 0; ruletimer1 15; publish2 stat/%topic%/S Opening ENDON
+ON event#Closing do backlog publish stat/%topic%/T close; var1 0; var2 0; ruletimer1 15; publish2 stat/%topic%/S Closing ENDON
+ON event#Stopped do backlog var1 1; var2 0; ruletimer1 0; publish2 stat/%topic%/S Stopped ENDON
+ON EVENT#CAT DO IF (var2==1) CatDoor 1450 ENDIF ENDON
+ON Rules#Timer=2 do publish cmnd/garageinside/POWER OFF ENDON</pre></details><details class="code-block"><summary>Berry - cat_door.be (CatDoor command, loaded by autoexec.be)</summary><pre># Cat Door for Garage Door 2: open the door ~6-8 in and stop it.
+# All timing on one Berry clock so other rules (e.g. the "Opening" event
+# when the door leaves the closed sensor) can't cut the pause short.
+#   0 ms    open pulse on      230 ms  open pulse off
+#   1450 ms stop pulse on      (PulseTime1 ends it after 0.4 s)
+tasmota.add_cmd('CatDoor', def (cmd, idx, payload)
+  var stop_ms = int(payload)
+  if stop_ms == nil || stop_ms &lt;= 0 stop_ms = 1450 end
+  tasmota.cmd('Power1 1')
+  tasmota.set_timer(230, def () tasmota.cmd('Power1 0') end)
+  tasmota.set_timer(stop_ms, def () tasmota.cmd('Power1 1') end)
+  tasmota.resp_cmnd_done()
+end)</pre></details><details class="code-block"><summary>Rule3 - limit switches + timer + garage-inside light</summary><pre>ON Switch1#State=1 do event Opened ENDON
+ON Switch2#State=1 do event Closed ENDON
+ON Switch1#State=0 do event Closing ENDON
+ON Switch2#State=0 do event Opening ENDON
+ON rules#timer=1 DO event Stopped ENDON
+ON Switch5#State=1 do backlog publish cmnd/garageinside/POWER ON; RuleTimer2 90 ENDON
+ON Switch5#State=0 do var5 0 ENDON</pre></details>
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d39">
+        <div class="card-head">
+          <h3>ShopOS</h3>
+          <span class="ip"><a href="http://192.168.1.39" target="_blank" rel="noopener">192.168.1.39</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> shopos</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T05:29:20</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -7 dBm (shop node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: shopos. This one controller backs TWO logical HA covers: cover.mower_door and cover.shop_door (both read-only in HA - no command topic was ever defined for either, same gap as the original Homebridge config).</li><li>Switch1 = Shop Door contact, Switch3 = Mower Door contact. Also turns shop-ext light (192.168.1.38... wait) on 90s when Switch5 trips.</li></ul>
+        <details class="code-block"><summary>Setup</summary><pre>SwithcTopic 0; PulseTime1 4; PulseTime2 4; PulseTime3 10; SwitchMode1 1; SwitchMode2 2; SwitchMode3 1; SetOption0 0; PowerOnState 0; Rule1 0; Rule1 4; Rule2 0; Rule2 4; Rule3 0; Rule3 4</pre></details><details class="code-block"><summary>Rule1 - boot state</summary><pre>ON Switch1#Boot DO var1=%value% ENDON
+ON Switch3#Boot DO var2=%value% ENDON
+ON Mqtt#connected DO if (var1==1) EVENT SD1 endif ENDON
+ON Mqtt#connected DO if (var1==0) EVENT SD2 endif ENDON
+ON Mqtt#connected DO if (var2==1) EVENT MD1 endif ENDON
+ON Mqtt#connected DO if (var2==0) EVENT MD2 endif ENDON
+ON Switch1#state=1 do event sd1 ENDON
+ON Switch1#state=0 do event sd2 ENDON
+ON Switch3#state=1 do event md1 ENDON
+ON Switch3#state=0 do event md2 ENDON</pre></details><details class="code-block"><summary>Rule2 - Mower Door / Shop Door state publishing</summary><pre>ON EVENT#MD1 do backlog publish stat/MowerDoor/T open; delay 10; publish2 stat/MowerDoor/S Opening; delay 10; publish2 stat/MowerDoor/S Open ENDON
+ON EVENT#MD2 do backlog publish stat/MowerDoor/T close; delay 10; publish2 stat/MowerDoor/S Closing; delay 10; publish2 stat/MowerDoor/S Closed ENDON
+ON EVENT#SD1 do backlog publish2 stat/ShopDoor/STATE 1; publish stat/ShopDoor/T 1 ENDON
+ON EVENT#SD2 do backlog publish2 stat/ShopDoor/STATE 0; publish stat/ShopDoor/T 0 ENDON</pre></details><details class="code-block"><summary>Rule3 - shop light tie-in</summary><pre>ON Switch1#state=1 do publish cmnd/shoplightsint/POWER
+ON ENDON
+ON Switch2#state=1 do publish cmnd/shoplightsint/POWER
+ON ENDON
+ON EVENT#MD1 do publish cmnd/shoplightsint/POWER
+ON ENDON</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d40">
+        <div class="card-head">
+          <h3>Garage Door 3</h3>
+          <span class="ip"><a href="http://192.168.1.40" target="_blank" rel="noopener">192.168.1.40</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> GarageDoor3</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>chip</b> ESP32-D0WD-V3</span><span><b>core</b> 2_0_14</span><span><b>signal</b> -20 dBm (shop node, ch 11)</span></div>
+        <ul class="notes"><li><b>Rewired 2026-10-10.</b> The door relay was on GPIO5, which pulses at every ESP32 power-up. During the hurricane flickers that could press the door button. Moved to <b>GPIO19</b> with a <b>22k&Omega; pull-down</b> to GND (the duplicate Relay1 on GPIO18 was removed too).</li><li>Extra Relay2/Relay3 and Switch3 (copied over from Door 1&#x27;s setup, never wired) removed, which also cleared startup pins GPIO0 and GPIO12. Only three pins are in use now.</li><li><b>Verified 2026-10-10:</b> power-flicker test passed (door stayed put, board came back every time); open and close from HA work, and both reed sensors report correctly.</li><li>Matter turned off 2026-10-10 (SetOption151 0). It had been bridging Shop Lights INT to Apple Home as &quot;Shop Inside&quot; by polling 192.168.1.38 every 3s; that light already reaches HomeKit through HA.</li><li>Differs from Doors 1/2: 20s stop timer (not 15s), no Cat Door event. Opening turns on Shop Lights INT over MQTT; HA handles turning it back off.</li><li>In HA this feeds cover.garage_door_3 through the built-in MQTT cover.</li><li><b>Rewired 2026-12-26 - the relay now presses the OSC button.</b> In cold weather the VEVOR opener (panel board ELTRDC10BB) misread its wall-button input as a <i>light</i> command, even with a new button or the pins shorted by hand; the OSC button on the panel always worked. The relay's second wire is soldered to the non-ground leg of the OSC tact switch (the relay's other wire was already on that ground; there was never a wired wall switch). <b>PulseTime1 2 &rarr; 5</b> (0.5 s, like a finger press). Tested open/close OK. If it stops responding, check that solder joint first.</li><li>Because it is a real OSC press, each pulse cycles open &rarr; stop &rarr; close: a press while the door is moving stops it - including the Shop Lights INT double-press (.38).</li></ul>
+        <details class="code-block"><summary>Pins in use</summary><pre>GPIO13  Switch1  open reed sensor
+GPIO14  Switch2  closed reed sensor
+GPIO19  Relay1   OSC button (since 2026-12-26)   + 22k pull-down GPIO19 -&gt; GND
+everything else  None</pre></details><details class="code-block"><summary>GPIO template (ESP32)</summary><pre>{&quot;NAME&quot;:&quot;GarageDoor3&quot;,&quot;GPIO&quot;:[1,1,1,1,1,1,1,1,1,160,161,1,0,1,1,224,0,1,1,1,0,1,1,1,0,0,0,0,1,1,1,1,1,0,0,1],&quot;FLAG&quot;:0,&quot;BASE&quot;:1}</pre></details><details class="code-block"><summary>Setup</summary><pre>PulseTime1 5; SwitchMode1 2; SwitchMode2 2; SetOption0 0; PowerOnState 0; SetOption151 0</pre></details><details class="code-block"><summary>Rule1 - boot state + open/close commands</summary><pre>ON Switch1#Boot DO var1=%value% ENDON
+ON Switch2#Boot DO var2=%value% ENDON
+ON Mqtt#connected DO IF (var1==1) publish stat/%topic%/T open; DELAY 30; event Opened ENDIF ENDON
+ON Mqtt#connected DO IF (var2==1) publish stat/%topic%/T close; DELAY 30; event Closed ENDIF ENDON
+ON Mqtt#connected DO IF ((var1==0) and (var2==0)) delay 30; event Opening ENDIF ENDON
+ON EVENT#OPEN do power1 %var2% ENDON
+ON EVENT#CLOSE do power1 %var1% ENDON</pre></details><details class="code-block"><summary>Rule2 - state publishing</summary><pre>ON event#Opened do backlog var1 1; var2 0; ruletimer1 0; publish2 stat/%topic%/S Open ENDON
+ON event#Closed do backlog var1 0; var2 1; ruletimer1 0; publish2 stat/%topic%/S Closed ENDON
+ON event#Opening do backlog publish stat/%topic%/T open; var1 0; var2 0; ruletimer1 20; publish2 stat/%topic%/S Opening ENDON
+ON event#Closing do backlog publish stat/%topic%/T close; var1 0; var2 0; ruletimer1 20; publish2 stat/%topic%/S Closing ENDON
+ON event#Stopped do backlog var1 1; var2 0; ruletimer1 0; publish2 stat/%topic%/S Stopped ENDON</pre></details><details class="code-block"><summary>Rule3 - limit switches + shop light</summary><pre>ON Switch1#State=1 do event Opened ENDON
+ON Switch2#State=1 do event Closed ENDON
+ON Switch1#State=0 do event Closing ENDON
+ON Switch2#State=0 do event Opening ENDON
+ON rules#timer=1 DO event Stopped ENDON
+ON event#PState DO publish stat/%topic%/STATE %value% ENDON
+ON EVENT#Opening do publish cmnd/shoplightsint/POWER ON ENDON</pre></details>
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d46">
+        <div class="card-head">
+          <h3>Chicken Door</h3>
+          <span class="ip"><a href="http://192.168.1.46" target="_blank" rel="noopener">192.168.1.46</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> ChickenDoor</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 60T11:40:14</span><span><b>core</b> 2_7_8</span><span><b>signal</b> -61 dBm (shop node, ch 11)</span></div>
+        <ul class="notes"><li><b>This is the only device that runs the coop door</b> (checked 2026-11-09). Timer1 closes it at sunset + 20 min (Power1, PulseTime 5.0 s); Timer2 opens it at sunrise (Power2, 5.5 s). The old copies of these timers on Chicken Coop (.42) were removed the same day.</li><li>Topic: ChickenDoor. Rule1 (wifi duty-cycle block) is turned <b>off</b>, so it stays connected all the time.</li><li>In HA: cover.chicken_coop_door (packages/chicken_coop.yaml) - &quot;guarded&quot;, so HA won&#x27;t pulse a relay to close a door it already shows closed; HomeKit waits 2 minutes before showing it unavailable, which hides short wifi dropouts. Door status messages are retained.</li><li>Bound to the shop node (2026-11-05).</li><li>Publishes to stat/%topic%/door (Open/Opening/Closed/Closing), separate from the garage doors' stat/%topic%/S convention.</li></ul>
+        <details class="code-block"><summary>Setup</summary><pre>Rule1 1; Rule2 1; Rule3 1; WifiConfig 5; Sleep 250; SetOption13 1; SwitchMode1 0; SwitchMode2 2; PulseTime1 50; PulseTime2 55; SO65 1; so1 1</pre></details><details class="code-block"><summary>Rule1 - wifi duty cycle (rule is OFF)</summary><pre>ON System#Boot DO WiFi 1 ENDON
+ON MQTT#connected DO RuleTimer2 60 ENDON
+ON Rules#Timer=1 DO Wifi 1 ENDON
+ON Rules#Timer=2 DO Backlog Wifi 0; RuleTimer1 12600 ENDON</pre></details><details class="code-block"><summary>Rule2 - state publishing</summary><pre>ON event#Opened do backlog publish stat/%topic%/doort open; delay 2; publish2 stat/%topic%/door Opening; delay 58; publish2 stat/%topic%/door Open ENDON
+ON event#Closed do backlog publish stat/%topic%/doort close; delay 2; publish2 stat/%topic%/door Closing; delay 58; publish2 stat/%topic%/door Closed ENDON</pre></details><details class="code-block"><summary>Rule3 - limit switches (current, wifi-retry variant commented out)</summary><pre>ON Power2#State=1 do event Opened ENDON
+ON Power1#State=1 do event Closed ENDON
+ON Button1#State=1 DO Power1 1 ENDON
+ON Button2#State=1 DO Power2 1 ENDON</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+    </section>
+    <section class="group">
+      <h2 class="group-title">Lighting</h2>
+      
+      <div class="card" id="d21">
+        <div class="card-head">
+          <h3>Kitchen LED (WLED)</h3>
+          <span class="ip"><a href="http://192.168.1.21" target="_blank" rel="noopener">192.168.1.21</a></span>
+          <span class="badge good">online &middot; WLED 16.0.1</span>
+        </div>
+        <div class="meta"><span><b>mac</b> AABBCCDDEEFF</span><span><b>signal</b> -64 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Controlled over MQTT via topic wled/12 (not Tasmota - runs WLED firmware directly).</li><li>Linked to Kitchen Dimmer (192.168.1.33) - dimmer position sets brightness and color, see device 33.</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d22">
+        <div class="card-head">
+          <h3>Left Lamp</h3>
+          <span class="ip"><a href="http://192.168.1.22" target="_blank" rel="noopener">192.168.1.22</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> lampleft</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:36</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -36 dBm (bedroom node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: lampleft. Uses the generic RGBCW bulb template below.</li><li>SO20 1 set so the bulb doesn't turn on by itself when Adaptive Lighting adjusts it.</li><li>Controlled remotely from Bed LED's ewelink remote (device 54, Power1 button).</li></ul>
+        <details class="code-block"><summary>E27 RGBCW Bulb template</summary><pre>{&quot;NAME&quot;:&quot;E27_RGBCW_Bulb&quot;,&quot;GPIO&quot;:[0,0,0,0,417,416,0,0,419,420,418,0,0,0],&quot;FLAG&quot;:0,&quot;BASE&quot;:18}</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d23">
+        <div class="card-head">
+          <h3>Right Lamp</h3>
+          <span class="ip"><a href="http://192.168.1.23" target="_blank" rel="noopener">192.168.1.23</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> lampright</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:39</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -50 dBm (bedroom node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: lampright. Same RGBCW bulb template and SO20 1 note as Left Lamp (192.168.1.22).</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d26">
+        <div class="card-head">
+          <h3>SW Kitchen</h3>
+          <span class="ip"><a href="http://192.168.1.26" target="_blank" rel="noopener">192.168.1.26</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> kitchen</span><span><b>model</b> Treatlife SS01S switch</span><span><b>chip</b> ESP8266EX, 4 MB</span></div>
+        <ul class="notes"><li>Added to this document 2026-12-26 (it was missing). Standard switch - general settings block applies (see System Notes).</li></ul>
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d27">
+        <div class="card-head">
+          <h3>Kitchen Acc</h3>
+          <span class="ip"><a href="http://192.168.1.27" target="_blank" rel="noopener">192.168.1.27</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> Kitchenacc</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T02:52:44</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -62 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: Kitchenacc. Double-press button framework (see System Notes) drives this rule.</li></ul>
+        <details class="code-block"><summary>Rule1 - button actions</summary><pre>ON button1#state=2 DO Power1 2 ENDOn
+ON button1#state=11 DO backlog publish wled/12 T; publish wled/12/col #FFF2A1 ENDON
+ON button1#state=3 DO backlog Power1 0; publish cmnd/diningroom/POWER 0; publish wled/12 0 ENDON
+ON Wifi#Disconnected DO ruletimer1 60 ENDON
+ON Wifi#Connected DO ruletimer1 0 ENDON
+ON rules#timer=1 DO restart 1 ENDON</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d28">
+        <div class="card-head">
+          <h3>Dining Room SW</h3>
+          <span class="ip"><a href="http://192.168.1.28" target="_blank" rel="noopener">192.168.1.28</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> diningroom</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:07</span><span><b>core</b> 2_7_8</span><span><b>signal</b> -62 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: diningroom.</li></ul>
+        <details class="code-block"><summary>Rule1 - button actions (&quot;Dinning&quot;)</summary><pre>ON button1#state=2 DO Power1 2 ENDOn
+ON button1#state=11 DO backlog publish wled/12 T; publish wled/12/col #FFF2A1  ENDON
+ON button1#state=3 DO backlog Power1 0;  websend [192.168.1.26] POWER 0; publish wled/12 0 ENDON</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d29">
+        <div class="card-head">
+          <h3>Dining Room Acc</h3>
+          <span class="ip"><a href="http://192.168.1.29" target="_blank" rel="noopener">192.168.1.29</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> diningacc</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T04:52:23</span><span><b>core</b> 3.3.8</span><span><b>signal</b> -60 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: diningacc. No custom rule captured - standard accessory switch.</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d30">
+        <div class="card-head">
+          <h3>Back Porch</h3>
+          <span class="ip"><a href="http://192.168.1.30" target="_blank" rel="noopener">192.168.1.30</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> backporch</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:08</span><span><b>core</b> 3.3.8</span><span><b>signal</b> -57 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li><b>Hardware rework (recorded 2026-12-27, done earlier):</b> the original ESP8266 was replaced with an <b>ESP32-C3</b> and the power-supply capacitor was replaced. Since then it has been solid (273 boots total, ~9 drops/week at -45 dBm), versus thousands of restarts on the unreworked Back Yard switch.</li><li>Topic: backporch. Same SetOption19 (HA discovery) firmware bug seen on Pool - reverts to OFF on reboot. HA uses a hand-built MQTT entity to work around it (packages/back_porch.yaml).</li></ul>
+        <details class="code-block"><summary>Rule1 - button actions (&quot;Backporch and BackYard&quot;)</summary><pre>ON button1#state=2 DO Power1 2 ENDON
+ON button1#state=11 DO publish cmnd/shoplightsint/POWER1 2 ENDON</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d31">
+        <div class="card-head">
+          <h3>Back Yard SW</h3>
+          <span class="ip"><a href="http://192.168.1.31" target="_blank" rel="noopener">192.168.1.31</a></span>
+          <span class="badge good">online &middot; 16.1.0(release-tasmota)</span>
+        </div>
+        <div class="meta"><span><b>topic</b> backyard</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:11</span><span><b>core</b> 2.7.8</span><span><b>signal</b> -62 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li><b>Planned (2026-12-27):</b> same rework as Back Porch - new ESP32-C3 chip and power capacitor. Current board restarts constantly (BootCount 2,481, ~2,700 MQTT drops) despite good signal, the classic failing-supply symptom. After the swap: new MAC, so check HA picks it up, and regenerate its Tasmota Builder file (it becomes a tasmota32c3 build).</li><li>Topic: backyard. Shares the same button-scene rule pattern as Back Porch (192.168.1.30) - toggles shop ext light, itself, and front door light together.</li></ul>
+        <details class="code-block"><summary>Rule1 - button actions (&quot;Back yard&quot;)</summary><pre>ON button1#state=2 DO Power1 2 ENDON
+ON button1#state=11 DO publish cmnd/shoplightsint/POWER1 2 ENDON</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d32">
+        <div class="card-head">
+          <h3>Foyer Chandelier</h3>
+          <span class="ip"><a href="http://192.168.1.32" target="_blank" rel="noopener">192.168.1.32</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> fwyrchd</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T02:19:22</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -57 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: fwyrchd. Two schedule rules captured at different times - both use Clock Timers to set an evening dim level.</li></ul>
+        <details class="code-block"><summary>Rule1 - Clock Timer 1 (&quot;Foyer Dimmer&quot;)</summary><pre>ON Clock#Timer=1 do Backlog Dimmer 7; Power1 ON endon</pre></details><details class="code-block"><summary>Rule1 - Clock Timer 2 (&quot;Foyer&quot;)</summary><pre>ON Clock#Timer=2 DO backlog Dimmer 8; Power ON ENDON</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d33">
+        <div class="card-head">
+          <h3>Kitchen Dimmer</h3>
+          <span class="ip"><a href="http://192.168.1.33" target="_blank" rel="noopener">192.168.1.33</a></span>
+          <span class="badge good">online &middot; 11.0.0(tasmota)</span>
+        </div>
+        <div class="meta"><span><b>topic</b> kitchendimmer</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T02:27:35</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -58 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: kitchendimmer. Group topic "kitchen" (SO85 1) so it can be addressed together with other kitchen devices.</li><li>Rule2/Rule3 link this physical dimmer's position to the WLED Kitchen LED strip (192.168.1.21) - moving the dimmer sets WLED's power and color.</li></ul>
+        <details class="code-block"><summary>Setup</summary><pre>SO85 1 (group topic enable)
+Devgroupname kitchen</pre></details><details class="code-block"><summary>Rule1 - Tuya MCU init on boot</summary><pre>on system#boot do SerialSend5 55AA00060005040400010114 endon</pre></details><details class="code-block"><summary>Rule2 - dimmer position -&gt; WLED power</summary><pre>ON Dimmer#State&lt;28 do publish wled/12 0 endon
+ON Dimmer#State&gt;29 do publish wled/12 255 endon</pre></details><details class="code-block"><summary>Rule3 - dimmer position -&gt; WLED color</summary><pre>ON Dimmer#State&lt;58 do publish wled/12/col #88000B break
+ON Dimmer#State&lt;73 do publish wled/12/col #00FFC8 break
+ON Dimmer#State&lt;87 do publish wled/12/col #FF00FF break
+ON Dimmer#State&gt;88 do publish wled/12/col #FFF2A1 endon</pre></details><details class="code-block"><summary>Color / dimmer-range legend</summary><pre>White   FFFFFF      Dimmer  1-14
+Yellow  FFD900      Dimmer 15-28
+Red     FF0000      Dimmer 29-42
+Green   0000FF      Dimmer 43-58
+Teal    00FFC8      Dimmer 59-72
+Purple  FF00FF      Dimmer 73-86
+Blue    0000FF      Dimmer 87-100
+Night red  88000B
+Natural    FFF2A1</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d35">
+        <div class="card-head">
+          <h3>Garage Inside</h3>
+          <span class="ip"><a href="http://192.168.1.35" target="_blank" rel="noopener">192.168.1.35</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> garageinside</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:21</span><span><b>core</b> 3.3.8</span><span><b>signal</b> -60 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: garageinside. Not independently scripted - turned on/off by Garage Door 1 & 2's own rules (device 34/36) while those doors are moving.</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d37">
+        <div class="card-head">
+          <h3>Shop Lights EXT</h3>
+          <span class="ip"><a href="http://192.168.1.37" target="_blank" rel="noopener">192.168.1.37</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> shoplightsext</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:29:41</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -30 dBm (shop node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: shoplightsext. No custom rule captured in notes - plain switch.</li><li>Was unreachable as of the last check before the fiber/router upgrade - confirmed back online and responding now.</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d38">
+        <div class="card-head">
+          <h3>Shop Lights INT</h3>
+          <span class="ip"><a href="http://192.168.1.38" target="_blank" rel="noopener">192.168.1.38</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> shoplightsint</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:29:41</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -33 dBm (shop node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: shoplightsint. Auto-driven by ShopOS (192.168.1.39) and Garage Door 3 (192.168.1.40) rules while the shop/mower door is opening. Its own wall button also pulses Garage Door 3's relay: a <b>double press</b> sends <code>cmnd/GarageDoor3/POWER1 2</code>, which is one OSC press (open / stop / close).</li></ul>
+        <details class="code-block"><summary>Rule1 - wall button (&quot;Shop int/door&quot;)</summary><pre>ON button1#state=2 DO Power1 2 ENDOn
+ON button1#state=3 DO POWER1 2 ENDON
+ON button1#state=11 do publish cmnd/GarageDoor3/POWER1 2 endon</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d43">
+        <div class="card-head">
+          <h3>Bedroom Light</h3>
+          <span class="ip"><a href="http://192.168.1.43" target="_blank" rel="noopener">192.168.1.43</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> Bedroom_light</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:40</span><span><b>core</b> 3_1_0</span><span><b>signal</b> -31 dBm (bedroom node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: Bedroom_light. No custom rule captured beyond standard on/off.</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d51">
+        <div class="card-head">
+          <h3>Bathroom LED</h3>
+          <span class="ip"><a href="http://192.168.1.51" target="_blank" rel="noopener">192.168.1.51</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> Bathroom</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 4T23:01:36</span><span><b>core</b> 3.3.4</span><span><b>signal</b> -53 dBm (bedroom node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: Bathroom.</li></ul>
+        <details class="code-block"><summary>Rule1 - evening/night schedule</summary><pre>ON Clock#Timer=1 DO backlog Color #AD9168; Dimmer 68; Power ON ENDON
+ON Clock#Timer=2 DO backlog Color #FF0000; Dimmer 16; Power ON ENDON
+ON Clock#Timer=3 DO Power off ENDON</pre></details><details class="code-block"><summary>Color legend</summary><pre>White  FFFFFF
+Yellow FFD900
+Red    FF0000
+Green  0000FF
+Teal   00FFC8</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d52">
+        <div class="card-head">
+          <h3>Livingroom Dimmer</h3>
+          <span class="ip"><a href="http://192.168.1.52" target="_blank" rel="noopener">192.168.1.52</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> livdim</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:10</span><span><b>core</b> 3_1_0</span><span><b>signal</b> -43 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: livdim. No custom rule captured beyond standard dimming.</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d53">
+        <div class="card-head">
+          <h3>Livingroom Dimmer 2</h3>
+          <span class="ip"><a href="http://192.168.1.53" target="_blank" rel="noopener">192.168.1.53</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> livdim2</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:09</span><span><b>core</b> 3_1_0</span><span><b>signal</b> -37 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: livdim2. No custom rule captured beyond standard dimming.</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d54">
+        <div class="card-head">
+          <h3>Bed LED</h3>
+          <span class="ip"><a href="http://192.168.1.54" target="_blank" rel="noopener">192.168.1.54</a></span>
+          <span class="badge good">online &middot; 15.0.1.4(40bf796-bluetooth)</span>
+        </div>
+        <div class="meta"><span><b>topic</b> BedLED</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:40</span><span><b>core</b> 3_3_0</span><span><b>signal</b> -50 dBm (bedroom node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: BedLED. Runs the Flobul eWeLink-remote Berry script (github.com/Flobul/Tasmota-eWeLinkRemote) so its physical remote buttons fan out to control other lights across the house.</li></ul>
+        <details class="code-block"><summary>Setup</summary><pre>Pulsetime1-6 10; rule1 1; rule2 1; rule3 1</pre></details><details class="code-block"><summary>Rule1 - boot + evening schedule</summary><pre>ON System#Boot DO backlog delay 20; br load(&#x27;ewe_remote.be&#x27;) ENDON
+ON Clock#Timer=1 DO backlog Color #AD9168; Dimmer 85; Power7 ON ENDON
+ON Clock#Timer=2 DO Power7 off ENDON</pre></details><details class="code-block"><summary>Rule2 - remote buttons 1-3</summary><pre>ON Power1#State=1 DO backlog publish cmnd/lampleft/POWER Toggle; publish cmnd/lampleft/CT 500 ENDON
+ON Power2#State=1 DO publish cmnd/bedfan/POWER2 Toggle ENDON
+ON Power3#State=1 DO backlog power7 0; publish cmnd/lampleft/POWER 0; publish cmnd/bedfan/POWER2 0; publish cmnd/BathDimmer/POWER 0; publish cmnd/BathSwitch/POWER 0 ENDON</pre></details><details class="code-block"><summary>Rule3 - remote buttons 4-6</summary><pre>ON Power4#State=1 DO backlog publish cmnd/lampleft/Color #0000FF; publish cmnd/lampleft/POWER
+ON ENDON
+ON Power5#State=1 DO publish cmnd/bedfan/POWER Toggle ENDON
+ON Power6#State=1 DO backlog Color #00FFC8; Power7 toggle ENDON</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d55">
+        <div class="card-head">
+          <h3>Bath Dimmer</h3>
+          <span class="ip"><a href="http://192.168.1.55" target="_blank" rel="noopener">192.168.1.55</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> BathDimmer</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:40</span><span><b>core</b> 3_1_0</span><span><b>signal</b> -46 dBm (bedroom node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: BathDimmer. Turned off remotely by Bath Switch (192.168.1.56) when that switch turns off.</li><li><b>Fixed 2026-10-12: DimmerRange 140,1000</b> (was 150,1000). The Tuya chip&#x27;s lowest level is 150; with the floor also at 150, dimming to the bottom read as Dimmer 0, which Tasmota ignores, so it kept an old brighter level and pushed it back about 2s after every power-on. With the floor at 140 the bottom reads as Dimmer 1. Don&#x27;t use SetOption131 instead: it saves Dimmer 0 and turns the light off at full dim.</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d56">
+        <div class="card-head">
+          <h3>Bath Switch</h3>
+          <span class="ip"><a href="http://192.168.1.56" target="_blank" rel="noopener">192.168.1.56</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> BathSwitch</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:41</span><span><b>core</b> 2.7.8</span><span><b>signal</b> -53 dBm (bedroom node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: BathSwitch.</li></ul>
+        <details class="code-block"><summary>Rule1</summary><pre>ON Power1#State=0 DO publish cmnd/BathDimmer/POWER 0 ENDON</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+    </section>
+    <section class="group">
+      <h2 class="group-title">Sensors &amp; Switches</h2>
+      
+      <div class="card" id="d24">
+        <div class="card-head">
+          <h3>Driveway SW</h3>
+          <span class="ip"><a href="http://192.168.1.24" target="_blank" rel="noopener">192.168.1.24</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> driveway</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:21</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -68 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: driveway. Standard switch - general settings block applies (see System Notes).</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d25">
+        <div class="card-head">
+          <h3>Front Door SW</h3>
+          <span class="ip"><a href="http://192.168.1.25" target="_blank" rel="noopener">192.168.1.25</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> frontdoor</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 13T21:09:02</span><span><b>core</b> 2_7_4_9</span><span><b>signal</b> -66 dBm (main router (BE88U), ch 11)</span></div>
+        <ul class="notes"><li>Topic: frontdoor. Included in Back Porch/Back Yard's shared button scene.</li></ul>
+        
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d42">
+        <div class="card-head">
+          <h3>Chicken Coop</h3>
+          <span class="ip"><a href="http://192.168.1.42" target="_blank" rel="noopener">192.168.1.42</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> Chicken</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T00:11:44</span><span><b>core</b> 2_7_8</span><span><b>signal</b> -66 dBm (shop node, ch 11)</span></div>
+        <ul class="notes"><li><b>Cleaned 2026-11-09.</b> Now only a coop temperature/humidity sensor (DHT11) and the IR heat lamp on <b>Relay3</b>: on below 9&deg;C (48&deg;F), off at 9&deg;C and above. The door is run by Chicken Door (.46).</li><li>Removed: the old door rules (Rule1/Rule2), all 16 timers - <b>Timer13/14 were still clicking Relay1/2 at sunset/sunrise</b> along with the real door - the door pulse times, and deep sleep (DeepSleepTime was 19200 s; GPIO16 &quot;DeepSleep&quot; set to None).</li><li>Relay1/Relay2 are still wired and configured but nothing drives them. PowerOnState 0, so all relays start off; the heat-lamp rule switches Relay3 on the next sensor reading.</li><li>In HA (packages/chicken_coop.yaml): sensor.chicken_coop_temperature, sensor.chicken_coop_humidity, and binary_sensor.chicken_coop_heat_lamp (read-only on purpose - the rule would override manual control).</li></ul>
+        <details class="code-block"><summary>Pins in use</summary><pre>GPIO5   DHT11    temp / humidity
+GPIO12  Relay1   unused (still wired)
+GPIO14  Relay2   unused (still wired)
+GPIO13  Relay3   IR heat lamp
+GPIO15  Output Hi
+everything else  None</pre></details><details class="code-block"><summary>Rule3 - heat lamp (Once ON)</summary><pre>ON DHT11#Temperature&lt;9 DO Power3 1 ENDON
+ON DHT11#Temperature&gt;=9 DO Power3 0 ENDON</pre></details><details class="code-block"><summary>Setup</summary><pre>Rule1 &quot;&quot; (off); Rule2 &quot;&quot; (off); Rule3 1; Timers 0; PulseTime1 0; PulseTime2 0; DeepSleepTime 0; GPIO16 0; PowerOnState 0; TelePeriod 300</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d44">
+        <div class="card-head">
+          <h3>Bed Fan</h3>
+          <span class="ip"><a href="http://192.168.1.44" target="_blank" rel="noopener">192.168.1.44</a></span>
+          <span class="badge good">online &middot; 16.1.0(tasmota32) custom</span>
+        </div>
+        <div class="meta"><span><b>topic</b> bedfan</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>uptime</b> 0T03:30:40</span><span><b>core</b> 3_1_0</span><span><b>signal</b> -34 dBm (bedroom node, ch 11)</span></div>
+        <ul class="notes"><li>Topic: bedfan. TuyaMCU-driven variable-speed fan; speed steps reported back over MQTT to stat/%topic%/speed.</li></ul>
+        <details class="code-block"><summary>Rule1 - Tuya speed feedback -&gt; MQTT</summary><pre>on TuyaReceived#Data=55AA03070005030400010016 do publish2 stat/%topic%/speed 30 endon
+on TuyaReceived#Data=55AA03070005030400010117 do publish2 stat/%topic%/speed 30 endon
+on TuyaReceived#Data=55AA03070005030400010218 do publish2 stat/%topic%/speed 65 endon
+on TuyaReceived#Data=55AA03070005030400010319 do publish2 stat/%topic%/speed 100 endon</pre></details><details class="code-block"><summary>Rule2 - HA speed command -&gt; Tuya</summary><pre>ON Speed#Data=1 DO TuyaSend4 3,1 ENDON
+ON Speed#Data=2 DO TuyaSend4 3,2 ENDON
+ON Speed#Data=3 DO TuyaSend4 3,3 ENDON
+ON Speed#Data=4 DO TuyaSend4 3,3 ENDON</pre></details><details class="code-block"><summary>Setup</summary><pre>Rule1 1, Rule2 1, Rule2 5, SetOption97 1, TuyaMCU 11,1; TuyaMCU 21,6; TuyaMCU 12,101; DimmerRange 100,1000; ledtable 0</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+      <div class="card" id="d45">
+        <div class="card-head">
+          <h3>Pool</h3>
+          <span class="ip"><a href="http://192.168.1.45" target="_blank" rel="noopener">192.168.1.45</a></span>
+          <span class="badge good">online &middot; 16.0.0(release-tasmota32)</span>
+        </div>
+        <div class="meta"><span><b>topic</b> Pool</span><span><b>mac</b> XX:XX:XX:XX:XX:XX</span><span><b>chip</b> ESP32-D0WD-V3</span><span><b>uptime</b> 0T00:19:09</span><span><b>core</b> 3.3.12</span><span><b>signal</b> -53 dBm (shop node, ch 11)</span></div>
+        <ul class="notes"><li><b>Back online 2026-11-09</b> on a new ESP32 board, Tasmota 16.0.0. One relay (pool lights) plus the DS18B20 water-temperature probe. The pool LED strip is unplugged for now.</li><li><b>SetOption26 1</b> set 2026-11-09: with one relay, Tasmota would otherwise report <code>POWER</code> instead of <code>POWER1</code>, and HA&#x27;s Pool Lights (light.pool_lights, packages/pool_light_manual.yaml) only listens to <code>stat/Pool/POWER1</code>.</li><li>Old board&#x27;s HA device and dead entities removed; the new board&#x27;s entities renamed back to the original names (switch.pool_tasmota, sensor.pool_ds18b20_temperature, sensor.pool_last_restart_time, ...). HomeKit unchanged: it uses light.pool_lights and light.pool_led.</li><li>Pool LED (light.pool_led, POWER2 + color, packages/lights.yaml) left in place for when the strip is plugged back in; it does nothing until then.</li><li>No rules or timers on the device. Pool lights on/off times come from HA (packages/pool_lights.yaml: motion on at night, hold timers, scheduled off). PowerOnState 3 (restore last state).</li></ul>
+        <details class="code-block"><summary>GPIO template (ESP32)</summary><pre>{&quot;NAME&quot;:&quot;Pool&quot;,&quot;ARCH&quot;:&quot;ESP32&quot;,&quot;GPIO&quot;:[1,1,1,1,1312,1,1,1,1,0,224,1,1,1,0,0,0,0,1,1,0,1,1,1,0,0,0,0,1,1,1,1,1,0,0,1],&quot;FLAG&quot;:0,&quot;BASE&quot;:1}</pre></details><details class="code-block"><summary>Setup</summary><pre>SetOption26 1; PowerOnState 3; SetOption0 1</pre></details>
+        
+        <div style="margin-top:12px;"><a class="backtop" href="#table">&uarr; back to top</a></div>
+      </div>
+    </section>
+
+  <section class="group" id="system">
+    <h2 class="group-title">System &amp; Shared Reference</h2>
+    <div class="sysgrid">
+      <div class="syscard">
+        <h4>Infrastructure</h4>
+        <div class="kv">Raspberry Pi &mdash; <b>192.168.1.165</b></div>
+        <div class="kv">Pi 3 &mdash; <b>192.168.1.59</b></div>
+        <div class="kv">Login &mdash; <b>mqttuser</b></div>
+        <p>Your note lists these as the MQTT broker; the broker HA actually connects to today is <b style="color:var(--ink)">192.168.1.115</b> (confirmed working). These two Pis look like they predate that &mdash; worth double-checking what's still running on them.</p>
+      </div>
+      <div class="syscard"><h4>iPad</h4><div class="kv">Static IP &mdash; <b>192.168.1.60</b></div></div>
+      <div class="syscard"><h4>Eufy Cameras</h4><p>Multiple devices under one HomeBase (&quot;Main&quot;). HA reads them through the Eufy Mega Security app (eufy_event_gateway); Frigate was removed 2026-11-03. Shop-node MACs: Shop Outside XX:XX:XX:XX:XX:XX, Chicken Coop XX:XX:XX:XX:XX:XX, Shop Inside XX:XX:XX:XX:XX:XX (.218), Pool XX:XX:XX:XX:XX:XX (.192).</p></div>
+      <div class="syscard">
+        <h4>Timezone (Backlog)</h4>
+        <pre style="white-space:pre-wrap;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);margin:0;">Latitude 40.000000; Longitude -80.000000; TimeDST 0,2,3,1,2,-240; TimeSTD 0,1,11,1,2,-300; TimeZone 99</pre>
+      </div>
+      <div class="syscard"><h4>Weather API key</h4><div class="kv" style="word-break:break-all;">212b0a25c6ea45dcaf2180059262006</div></div>
+      <div class="syscard">
+        <h4>WiFi health (general)</h4>
+        <div class="kv">SO57 0 &mdash; keep rescanning wifi</div>
+        <div class="kv">WifiConfig 5 &mdash; keep retrying, no logging off</div>
+        <div class="kv">SO0 0 &mdash; stop save-count wear</div>
+      </div>
+      <div class="syscard">
+        <h4>Switch defaults (general)</h4>
+        <div class="kv">Pulsetime 1300 (20 min)</div>
+        <div class="kv">SO13 1 &mdash; instant commands</div>
+        <div class="kv">SO65 1 &mdash; stop power-cycle resets</div>
+        <div class="kv">SO85 1 &mdash; group topic enable</div>
+        <div class="kv">SO128 1 &mdash; remove security requirement</div>
+        <div class="kv">Wifi 3 &mdash; 802.11g only</div>
+        <p>Backlog: <code style="font-family:'IBM Plex Mono',monospace;">so13 1; so65 1; so128 1</code>. Note: enabling native HA Discovery <b style="color:var(--bad)">will not work with myfleet</b> group topic.</p>
+      </div>
+      <div class="syscard">
+        <h4>Double-press button framework</h4>
+        <p>Used by Kitchen Acc, Back Porch, Back Yard, Dining Room, and Shop int/door &mdash; each device's own Rule1 (see its card above) defines what each press count does.</p>
+        <pre style="white-space:pre-wrap;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);margin:0;">Backlog ButtonTopic 0; SetOption1 1; SetOption32 15; so13 0</pre>
+      </div>
+      <div class="syscard">
+        <h4>Debug: find button state</h4>
+        <pre style="white-space:pre-wrap;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);margin:0;">Rule1 ON button1#state DO Publish Button_test %value% ENDOn</pre>
+      </div>
+      <div class="syscard">
+        <h4>ESP32 safe pins</h4>
+        <div class="kv">Relays/switches &mdash; <b>16 17 18 19 21 22 23 25 26 27 32 33</b></div>
+        <div class="kv">Switch only (no pull-up) &mdash; <b>34 35 36 39</b></div>
+        <div class="kv">Avoid &mdash; <b>0 2 5 12 15</b> (startup), <b>1 3</b> (serial), <b>6&ndash;11</b> (flash)</div>
+        <p>Door relays get a 10k&ndash;22k&Omega; pull-down to GND so they stay off during resets.</p>
+      </div>
+      <div class="syscard"><h4>Rule syntax reminder</h4><p>To use conditionals inside a rule: <code style="font-family:'IBM Plex Mono',monospace;">IF ... ENDIF</code></p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Generic device templates</h3></div>
+      <details class="code-block"><summary>ESP8266 switch (TL SS01S)</summary><pre>{"NAME":"TL SS01S Swtch","GPIO":[0,0,0,0,288,576,0,0,224,32,0,0,0,0],"FLAG":0,"BASE":18}</pre></details>
+      <details class="code-block"><summary>ESP32-C3 switch (TL SS01S)</summary><pre>{"NAME":"TL SS01S Swtch","ARCH":"ESP32C3","GPIO":[1,1,1,0,224,32,0,1,1,1,1,1,1,0,0,0,0,0,288,576,1,1],"FLAG":0,"BASE":1}</pre></details>
+      <details class="code-block"><summary>Dimmer (DS02S) + Tuya init</summary><pre>{"NAME":"DS02S Dimmer","GPIO":[0,107,0,108,0,0,0,0,0,0,0,0,0],"FLAG":0,"BASE":54}
+Backlog TuyaMCU 21,2; DimmerRange 140,1000;
+Rule1 on system#boot do SerialSend5 55AA00060005040400010114 endon;
+Rule2 ON system#boot DO ruletimer1 5 ENDON ON rules#timer=1 DO backlog serialsend5 55aa00000000ff; ruletimer1 5 ENDON
+Backlog Rule1 1; Rule2 1; Rule3 1</pre></details>
+      <details class="code-block"><summary>E27 RGBCW bulb (lampleft / lampright)</summary><pre>{"NAME":"E27_RGBCW_Bulb","GPIO":[0,0,0,0,417,416,0,0,419,420,418,0,0,0],"FLAG":0,"BASE":18}
+SO20 1 (so bulb won't self-turn-on with Adaptive Lighting)</pre></details>
+    </div>
+  </section>
+
+  <footer>
+    Live status pulled by querying each device's own <code style="font-family:'IBM Plex Mono',monospace;">/cm?cmnd=Status%200</code> (Tasmota) or <code style="font-family:'IBM Plex Mono',monospace;">/json/info</code> (WLED) endpoint on September 10, 2026 11:44 PM. This page is private &mdash; don't share the link, it includes device credentials and API keys.
+  </footer>
+</div>
+
+<script>
+  var tabs = document.querySelectorAll('.tab');
+  var search = document.getElementById('search');
+  var rows = document.querySelectorAll('.row:not(.head)');
+
+  function applyFilter() {
+    var activeCat = document.querySelector('.tab.active').dataset.cat;
+    var q = search.value.trim().toLowerCase();
+    rows.forEach(function (row) {
+      var catOk = (activeCat === 'All') || (row.dataset.cat === activeCat);
+      var searchOk = !q || row.dataset.search.indexOf(q) !== -1;
+      row.hidden = !(catOk && searchOk);
+    });
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+      applyFilter();
+    });
+  });
+  search.addEventListener('input', applyFilter);
+</script>
+
+
+</body></html>

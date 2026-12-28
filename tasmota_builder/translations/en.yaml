@@ -1,0 +1,6 @@
+configuration:
+  only:
+    name: Only these devices
+    description: >-
+      Comma-separated device names (the file names in /share/tasmota_build/devices,
+      without .h) to build. Leave empty to build every device.

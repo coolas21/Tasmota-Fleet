@@ -1,0 +1,8 @@
+devices/
+out/
+backups/
+*.dmp
+*.bin
+*.bin.gz
+pio/
+src/
