@@ -7,6 +7,15 @@ inches and stop, so pets can get in and out.
 
 Three of these have run a house's doors through hurricane power flickers and cold winters.
 
+## Photos
+
+| | |
+|---|---|
+| ![Controller: ESP32, relay and 5 V buck converter on a 3D-printed mount](images/controller.jpg) | ![Bench build: relay boards on 3D-printed bases](images/bench-build.jpg) |
+| **The controller.** ESP32 dev board, a 1-channel relay and a 5 V buck converter on a 3D-printed mount. | **On the bench.** Relay boards on printed bases before going up. |
+| ![The first version wired next to a Craftsman opener](images/installed-wiring.jpg) | ![Finished install in project boxes on the ceiling](images/installed-overview.jpg) |
+| **Version 1, in the wild.** Loose boards and a PIR sensor hanging off the opener. It worked, but it's why the printed mounts exist. | **Finished.** Everything in project boxes on the ceiling next to the opener. |
+
 ## Parts
 
 - ESP32 dev board (ESP8266 works too, see below) + 5 V supply
